@@ -41,7 +41,6 @@ textarea{width:100%;min-height:110px;border-radius:12px;border:1px solid #8884;b
 <div id="top"></div>
 <div id="hint">تحرك بالعصا أو WASD • اسحب لتدوير الكاميرا • اضغط مرتين على أي إطار أو على اللوحة لتغيير الصورة</div>
 <div id="joy"><div id="knob"></div></div>
-<div id="act"><button id="bSit" class="p" style="display:none"></button><button id="bHand" class="p" style="display:none"></button></div>
 
 <div class="ov on" id="sel"><div class="box">
   <h2 style="margin:0 0 4px">مين أنت؟</h2>
@@ -398,8 +397,6 @@ joy.addEventListener('pointerdown',e=>{jd=true;joy.setPointerCapture(e.pointerId
 joy.addEventListener('pointerup',()=>{jd=false;jv.x=jv.y=0;kn.style.left=kn.style.top='33px'});
 function nearSlot(){let b=-1,bd=2.6;SLOTS.forEach((s,i)=>{const d=Math.hypot(pos.x-s[0],pos.z-s[1]);const occ=Object.values(remote).some(r=>r.si&&Math.hypot(r.x-s[0],r.z-s[1])<.7);if(d<bd&&!occ){bd=d;b=i}});return b}
 let sendNow=false;
-$('bSit').onclick=()=>{if(mySit>=0){mySit=-1;pos.z=1.4}else{const i=nearSlot();if(i>=0){mySit=i;pos.set(SLOTS[i][0],0,SLOTS[i][1])}}sendNow=true};
-$('bHand').onclick=()=>{myHand=myHand?0:1;sendNow=true};
 // ---- loop ----
 let t0=0,lastSend=0;
 let fAcc=0,fN=0;
@@ -414,12 +411,11 @@ function tick(t){requestAnimationFrame(tick);const dt=Math.min((t-t0)/1000,.05);
     else if(mySit>=0){let d=Math.PI-face;d=Math.atan2(Math.sin(d),Math.cos(d));face+=d*.2}
     meG.position.copy(pos);meG.rotation.y=face;anim(meG,mv,t,mySit>=0,hold?{x:part.x-pos.x,z:part.z-pos.z}:null);
     if(room&&(sendNow||t-lastSend>90)){sendNow=false;lastSend=t;room.presence({x:+pos.x.toFixed(2),z:+pos.z.toFixed(2),r:+face.toFixed(2),m:mv?1:0,si:mySit>=0?1:0,h:myHand}).catch(()=>{})}
-    const ns=mySit>=0?-2:nearSlot();$('bSit').style.display=ns!==-1?'':'none';$('bSit').textContent=mySit>=0?'🧍 وقّف':'🪑 اقعد';
-    $('bHand').style.display=(part&&pd<5)||myHand?'':'none';$('bHand').textContent=myHand?'✋ إفلات الإيد':'🤝 مسك الإيد'}
+  }
   Object.values(remote).forEach(o=>{const g=o.g;if(o.tx==null)return;const dx=o.tx-g.position.x,dz=o.tz-g.position.z;g.position.x+=dx*.3;g.position.z+=dz*.3;o.x=g.position.x;o.z=g.position.z;
     let d=(o.r||0)-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*.25;
-    const rh=o.h&&me&&myHand&&Math.hypot(pos.x-o.x,pos.z-o.z)<5.5;anim(g,Math.hypot(dx,dz)>.03&&!o.si,t,o.si,rh?{x:pos.x-o.x,z:pos.z-o.z}:null)});
-  heart.visible=hold;if(hold){heart.position.set((pos.x+part.x)/2,5.2+Math.sin(t*.004)*.15,(pos.z+part.z)/2);heart.scale.setScalar(1.1+Math.sin(t*.008)*.1)}
+    anim(g,Math.hypot(dx,dz)>.03,t,0,null)});
+  
   const D=7.8,cy=Math.sin(pitch)*D+2.6,cr=Math.cos(pitch)*D;
   cam.position.set(Math.max(-W/2+.5,Math.min(W/2-.5,pos.x+Math.sin(yaw)*cr)),Math.min(6.8,cy),Math.max(-L/2+.5,Math.min(L/2-.5,pos.z+Math.cos(yaw)*cr)));cam.lookAt(pos.x,2.2,pos.z);dust.rotation.y=t*.00003;dust.position.y=Math.sin(t*.0004)*.25;R.render(sc,cam)}
 requestAnimationFrame(tick);
